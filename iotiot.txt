@@ -1,0 +1,593 @@
+PART 1: Arduino Mega 2560 — FINAL CODES
+
+1.IR Sensor → Servo Motor
+
+#include <Servo.h>
+
+Servo myServo;
+
+int irPin = 2;      // IR → D2
+int servoPin = 9;   // Servo → D9
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(irPin, INPUT);
+  myServo.attach(servoPin);
+}
+
+void loop() {
+  int val = digitalRead(irPin);
+
+  if (val == LOW) {
+    Serial.println("Object Detected");
+    myServo.write(90);
+  } else {
+    Serial.println("No Object");
+    myServo.write(0);
+  }
+
+  delay(500);
+}
+
+2. LDR → LED
+
+int ldrPin = A0;   // LDR → A0
+int ledPin = 7;    // LED → D7
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int ldrValue = analogRead(ldrPin);
+
+  Serial.print("LDR Value: ");
+  Serial.println(ldrValue);
+
+  if (ldrValue < 500) {
+    digitalWrite(ledPin, HIGH);
+    Serial.println("LED ON (Dark)");
+  } else {
+    digitalWrite(ledPin, LOW);
+    Serial.println("LED OFF (Bright)");
+  }
+
+  delay(500);
+}
+
+3.Ultrasonic Sensor → 2 LEDs
+
+int trigPin = 8;   // Trig → D8
+int echoPin = 9;   // Echo → D9
+
+int led1 = 6;      // LED1 → D6
+int led2 = 7;      // LED2 → D7
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+}
+
+void loop() {
+  long duration;
+  int distance;
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.034 / 2;
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  if (distance < 10) {
+    digitalWrite(led1, HIGH);
+    digitalWrite(led2, LOW);
+    Serial.println("LED1 ON");
+  } 
+  else if (distance < 20) {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, HIGH);
+    Serial.println("LED2 ON");
+  } 
+  else {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, LOW);
+    Serial.println("No LED");
+  }
+
+  delay(500);
+}
+
+4. Accelerometer (2-Axis) → 2 LEDs
+
+int xPin = A0;   // X-axis → A0
+int yPin = A1;   // Y-axis → A1
+
+int ledX = 6;
+int ledY = 7;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledX, OUTPUT);
+  pinMode(ledY, OUTPUT);
+}
+
+void loop() {
+  int xVal = analogRead(xPin);
+  int yVal = analogRead(yPin);
+
+  Serial.print("X: ");
+  Serial.print(xVal);
+  Serial.print("  Y: ");
+  Serial.println(yVal);
+
+  digitalWrite(ledX, xVal > 600 ? HIGH : LOW);
+  digitalWrite(ledY, yVal > 600 ? HIGH : LOW);
+
+  delay(500);
+}
+
+5.Thermistor → Temperature Output
+
+int thermPin = A0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int value = analogRead(thermPin);
+
+  float voltage = value * (5.0 / 1023.0);
+  float temp = voltage * 100;
+
+  Serial.print("Raw: ");
+  Serial.print(value);
+
+  Serial.print("  Voltage: ");
+  Serial.print(voltage);
+
+  Serial.print("  Temp: ");
+  Serial.print(temp);
+  Serial.println(" C");
+
+  delay(1000);
+}
+
+6.  Potentiometer
+
+(a) → Servo
+#include <Servo.h>
+
+Servo myServo;
+
+int potPin = A0;
+int servoPin = 9;
+
+void setup() {
+  Serial.begin(9600);
+  myServo.attach(servoPin);
+}
+
+void loop() {
+  int val = analogRead(potPin);
+  int angle = map(val, 0, 1023, 0, 180);
+
+  myServo.write(angle);
+
+  Serial.print("Pot: ");
+  Serial.print(val);
+  Serial.print("  Angle: ");
+  Serial.println(angle);
+
+  delay(500);
+}
+
+(b) → LED Brightness
+int potPin = A0;
+int ledPin = 6;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int val = analogRead(potPin);
+  int brightness = map(val, 0, 1023, 0, 255);
+
+  analogWrite(ledPin, brightness);
+
+  Serial.print("Pot: ");
+  Serial.print(val);
+  Serial.print("  Brightness: ");
+  Serial.println(brightness);
+
+  delay(500);
+}
+
+
+PART 2: NodeMCU ESP8266 — FINAL CODES
+1. IR Sensor → Servo
+
+#include <Servo.h>
+
+Servo myServo;
+
+int irPin = D1;
+int servoPin = D2;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(irPin, INPUT);
+  myServo.attach(servoPin);
+}
+
+void loop() {
+  int val = digitalRead(irPin);
+
+  if (val == LOW) {
+    Serial.println("Object Detected");
+    myServo.write(90);
+  } else {
+    Serial.println("No Object");
+    myServo.write(0);
+  }
+
+  delay(500);
+}
+
+2. LDR → LED
+int ldrPin = A0;
+int ledPin = D1;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int val = analogRead(ldrPin);
+
+  Serial.print("LDR: ");
+  Serial.println(val);
+
+  digitalWrite(ledPin, val < 300 ? HIGH : LOW);
+
+  delay(500);
+}
+
+3.Ultrasonic → 2 LEDs
+int trigPin = D1;
+int echoPin = D2;
+
+int led1 = D5;
+int led2 = D6;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+}
+
+void loop() {
+  long duration;
+  int distance;
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  duration = pulseIn(echoPin, HIGH);
+  distance = duration * 0.034 / 2;
+
+  Serial.print("Distance: ");
+  Serial.println(distance);
+
+  if (distance < 10) {
+    digitalWrite(led1, HIGH);
+    digitalWrite(led2, LOW);
+  } else if (distance < 20) {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, HIGH);
+  } else {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, LOW);
+  }
+
+  delay(500);
+}
+
+4.Accelerometer (1 Axis → 2 LEDs)
+int xPin = A0;
+
+int led1 = D5;
+int led2 = D6;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+}
+
+void loop() {
+  int xVal = analogRead(xPin);
+
+  Serial.print("X-axis: ");
+  Serial.println(xVal);
+
+  if (xVal > 600) {
+    digitalWrite(led1, HIGH);
+    digitalWrite(led2, LOW);
+  } 
+  else if (xVal < 400) {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, HIGH);
+  } 
+  else {
+    digitalWrite(led1, LOW);
+    digitalWrite(led2, LOW);
+  }
+
+  delay(500);
+}
+
+5. Thermistor
+int thermPin = A0;
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  int value = analogRead(thermPin);
+
+  float voltage = value * (3.3 / 1023.0);
+  float temp = voltage * 100;
+
+  Serial.print("Temp: ");
+  Serial.println(temp);
+
+  delay(1000);
+}
+
+6. Potentiometer
+(a) Servo
+#include <Servo.h>
+
+Servo myServo;
+
+int potPin = A0;
+int servoPin = D2;
+
+void setup() {
+  Serial.begin(9600);
+  myServo.attach(servoPin);
+}
+
+void loop() {
+  int val = analogRead(potPin);
+  int angle = map(val, 0, 1023, 0, 180);
+
+  myServo.write(angle);
+
+  Serial.print("Angle: ");
+  Serial.println(angle);
+
+  delay(500);
+}
+
+(b) LED Brightness
+int potPin = A0;
+int ledPin = D5;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+  int val = analogRead(potPin);
+  int brightness = map(val, 0, 1023, 0, 1023);
+
+  analogWrite(ledPin, brightness);
+
+  Serial.print("Brightness: ");
+  Serial.println(brightness);
+
+  delay(500);
+}
+
+1. Bluetooth module
+
+// ================== CONNECTIONS ==================
+// HC-05 Bluetooth Module ↔ Arduino Mega
+// VCC  → 5V
+// GND  → GND
+// TXD  → RX1 (Pin 19)
+// RXD  → TX1 (Pin 18)
+
+// LED Connections
+// LED (+) → D7
+// LED (-) → GND (through 220Ω resistor)
+// =================================================
+
+int ledPin = 7;   // LED connected to D7
+
+void setup() {
+  Serial.begin(9600);    // Serial Monitor (PC)
+  Serial1.begin(9600);   // HC-05 Bluetooth (TX1/RX1)
+
+  pinMode(ledPin, OUTPUT);
+
+  Serial.println("Bluetooth LED Control Ready");
+  Serial.println("Send '1' to turn ON LED");
+  Serial.println("Send '0' to turn OFF LED");
+}
+
+void loop() {
+
+  // Check data from Bluetooth (HC-05)
+  if (Serial1.available()) {
+    char data = Serial1.read();
+
+    // Print received data in Serial Monitor
+    Serial.print("Received: ");
+    Serial.println(data);
+
+    // Control LED based on input
+    if (data == '1') {
+      digitalWrite(ledPin, HIGH);
+      Serial.println("LED ON");
+      Serial1.println("LED ON");   // Feedback to mobile
+    }
+    else if (data == '0') {
+      digitalWrite(ledPin, LOW);
+      Serial.println("LED OFF");
+      Serial1.println("LED OFF");  // Feedback to mobile
+    }
+  }
+}
+
+2.NodeMCU → 2 LEDs Control via Browser
+
+🔌 CONNECTIONS (same as before)
+// LED1 (+) → D5
+// LED1 (-) → GND (via resistor)
+
+// LED2 (+) → D6
+// LED2 (-) → GND (via resistor)
+
+(Browser-Based Control)
+#include <ESP8266WiFi.h>
+
+// Replace with your WiFi details
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
+
+WiFiServer server(80);
+
+int led1 = D5;
+int led2 = D6;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting to WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+
+  server.begin();
+}
+
+void loop() {
+  WiFiClient client = server.available();
+
+  if (!client) return;
+
+  Serial.println("Client Connected");
+
+  String request = client.readStringUntil('\r');
+  Serial.println(request);
+  client.flush();
+
+  // 🔹 Control logic based on URL
+  if (request.indexOf("/LED1=ON") != -1) {
+    digitalWrite(led1, HIGH);
+    Serial.println("LED1 ON");
+  }
+  if (request.indexOf("/LED1=OFF") != -1) {
+    digitalWrite(led1, LOW);
+    Serial.println("LED1 OFF");
+  }
+  if (request.indexOf("/LED2=ON") != -1) {
+    digitalWrite(led2, HIGH);
+    Serial.println("LED2 ON");
+  }
+  if (request.indexOf("/LED2=OFF") != -1) {
+    digitalWrite(led2, LOW);
+    Serial.println("LED2 OFF");
+  }
+
+  // 🔹 HTML Web Page
+  client.println("HTTP/1.1 200 OK");
+  client.println("Content-Type: text/html");
+  client.println("");
+
+  client.println("<!DOCTYPE HTML>");
+  client.println("<html>");
+  client.println("<h1>NodeMCU LED Control</h1>");
+
+  client.println("<p><a href=\"/LED1=ON\"><button>LED1 ON</button></a></p>");
+  client.println("<p><a href=\"/LED1=OFF\"><button>LED1 OFF</button></a></p>");
+
+  client.println("<p><a href=\"/LED2=ON\"><button>LED2 ON</button></a></p>");
+  client.println("<p><a href=\"/LED2=OFF\"><button>LED2 OFF</button></a></p>");
+
+  client.println("</html>");
+
+  delay(1);
+  Serial.println("Client Disconnected");
+}
+
+3.camera module
+# ================== USB CAMERA PREVIEW + CAPTURE ==================
+# USB Camera → automatically detected as /dev/video0
+
+import cv2
+
+# Open camera (0 = default USB webcam)
+cap = cv2.VideoCapture(0)
+
+if not cap.isOpened():
+    print("Error: Camera not detected")
+    exit()
+
+print("Press ENTER in terminal to capture image...")
+
+while True:
+    ret, frame = cap.read()
+
+    if not ret:
+        print("Failed to grab frame")
+        break
+
+    # Show live preview
+    cv2.imshow("Live Preview - Press ENTER to Capture", frame)
+
+    # Check if ENTER key is pressed
+    if cv2.waitKey(1) == 13:   # 13 = ENTER key
+        cv2.imwrite("captured_image.jpg", frame)
+        print("Image captured and saved as captured_image.jpg")
+        break
+
+# Release resources
+cap.release()
+cv2.destroyAllWindows()
